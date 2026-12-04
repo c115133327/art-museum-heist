@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Listening AI Coach: Art Museum Heist - The Missing Diamond</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #FAF8F5;
+      color: #16213E;
+      overflow-x: hidden;
+    }
+    .font-serif-editorial {
+      font-family: 'Fraunces', serif;
+    }
+
+    /* Animated Waveform Bars */
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.3); }
+      50% { transform: scaleY(1); }
+    }
+    .wave-bar {
+      transform-origin: bottom;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+    .playing .wave-bar {
+      animation: wavePulse 0.85s ease-in-out infinite;
+      background-color: #D4AF37;
+    }
+    .playing .wave-bar:nth-child(2n) { animation-delay: 0.14s; }
+    .playing .wave-bar:nth-child(3n) { animation-delay: 0.28s; }
+    .playing .wave-bar:nth-child(4n) { animation-delay: 0.42s; }
+    .playing .wave-bar:nth-child(5n) { animation-delay: 0.56s; }
+
+    /* Tactile Buzzer & Stamp Animations */
+    @keyframes stampSlam {
+      0% { transform: scale(1.7) rotate(-8deg); opacity: 0; }
+      75% { transform: scale(0.95) rotate(-3deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-3deg); opacity: 1; }
+    }
+    .stamp-active {
+      animation: stampSlam 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes radarPing {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      100% { transform: scale(2.2); opacity: 0; }
+    }
+    .radar-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: radarPing 1.9s ease-out infinite;
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -24; }
+    }
+    .pursuit-line {
+      stroke-dasharray: 8 4;
+      animation: dashFlow 0.8s linear infinite;
+    }
+
+    .buzzer-btn {
+      box-shadow: 0 6px 0 #7F1D1D, 0 10px 20px rgba(185, 28, 28, 0.35);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .buzzer-btn:active {
+      transform: translateY(5px);
+      box-shadow: 0 1px 0 #7F1D1D, 0 4px 10px rgba(185, 28, 28, 0.25);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-amber-200 selection:text-slate-900">
+
+  <!-- ==================== HEADER & CASE DASHBOARD ==================== -->
+  <header class="bg-[#16213E] text-[#FAF8F5] shadow-md border-b-4 border-[#D4AF37]">
+    <div class="max-w-4xl mx-auto px-4 py-5 sm:px-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <div class="inline-flex flex-wrap items-center gap-2 px-2.5 py-1 rounded-full bg-white/10 text-[#D4AF37] text-xs font-semibold tracking-wider uppercase mb-1.5">
+            <span>🔍 Case #2026-LOUVRE</span>
+            <span>•</span>
+            <span>Pure-Listening Detective Quest</span>
+          </div>
+          <h1 class="font-serif-editorial text-2xl sm:text-3xl font-bold tracking-tight text-white">
+            Listening AI Coach: Art Museum Heist
+          </h1>
+          <p class="text-slate-300 text-xs sm:text-sm mt-0.5">
+            The Missing Diamond • Train your ear across accents, linked speech &amp; live clues
+          </p>
+        </div>
+
+        <!-- Progress Counter & Controls -->
+        <div class="flex items-center justify-between sm:justify-end gap-2.5 bg-white/5 border border-white/15 rounded-2xl px-3.5 py-2.5">
+          <div class="flex items-center gap-2.5">
+            <div class="flex items-center gap-1 text-lg" aria-label="Clues unlocked badges">
+              <span id="badge1" class="opacity-30 transition-all duration-300">🚨</span>
+              <span id="badge2" class="opacity-30 transition-all duration-300">🎙️</span>
+              <span id="badge3" class="opacity-30 transition-all duration-300">💎</span>
+            </div>
+            <div>
+              <div id="progressText" class="text-sm font-bold text-[#D4AF37]">0 / 3 Clues Unlocked</div>
+              <div class="text-[11px] text-slate-300">Rank: <span id="rankLabel">Junior Trainee</span></div>
+            </div>
+          </div>
+          <button id="sfxToggleBtn" type="button" onclick="toggleSfx()" title="Toggle Sound Effects" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-amber-200 transition">
+            🔊 SFX
+          </button>
+          <button type="button" onclick="resetCase()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 active:scale-95 text-slate-200 transition">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Level Navigation Tabs -->
+      <nav class="grid grid-cols-3 gap-2 sm:gap-3 mt-5" aria-label="Mission Levels">
+        <button id="tab1" type="button" onclick="switchLevel(1)" class="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2.5 px-3 rounded-xl font-semibold text-xs sm:text-sm transition border-2">
+          <span class="inline-flex items-center gap-1">
+            <span>Level 1</span>
+            <span id="check1" class="hidden text-emerald-400 font-bold">✓</span>
+          </span>
+          <span class="text-[11px] opacity-80 font-normal">Lie Buzzer</span>
+        </button>
+        <button id="tab2" type="button" onclick="switchLevel(2)" class="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2.5 px-3 rounded-xl font-semibold text-xs sm:text-sm transition border-2">
+          <span class="inline-flex items-center gap-1">
+            <span>Level 2</span>
+            <span id="check2" class="hidden text-emerald-400 font-bold">✓</span>
+          </span>
+          <span class="text-[11px] opacity-80 font-normal">Wiretap &amp; Slang</span>
+        </button>
+        <button id="tab3" type="button" onclick="switchLevel(3)" class="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2.5 px-3 rounded-xl font-semibold text-xs sm:text-sm transition border-2">
+          <span class="inline-flex items-center gap-1">
+            <span>Level 3</span>
+            <span id="check3" class="hidden text-emerald-400 font-bold">✓</span>
+          </span>
+          <span class="text-[11px] opacity-80 font-normal">Radar &amp; Vault</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN INTERACTIVE GAME AREA ==================== -->
+  <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6 sm:px-6 space-y-6">
+
+    <!-- TTS Engine Status Pill -->
+    <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-stone-200 rounded-2xl px-4 py-2.5 text-xs text-slate-600 shadow-2xs">
+      <div class="flex items-center gap-2">
+        <span id="ttsStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+        <span id="ttsStatusText" class="font-medium">Audio Engine Ready (Built-in Voice Synthesis)</span>
+      </div>
+      <span class="text-slate-400">Pure-Listening Mode • Transcripts hidden until solved</span>
+    </div>
+
+    <!-- CASE CLOSED CELEBRATION BANNER -->
+    <section id="caseClosedBanner" class="hidden bg-[#16213E] text-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-[#D4AF37]">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold uppercase tracking-wider">
+            <span>💎 CASE CLOSED</span>
+            <span>•</span>
+            <span>Starlight Diamond Recovered</span>
+          </div>
+          <h2 class="font-serif-editorial text-2xl sm:text-3xl font-bold text-[#D4AF37]">
+            Master Listening Detective!
+          </h2>
+          <p class="text-slate-200 text-sm leading-relaxed max-w-2xl">
+            Outstanding ear training! You cracked all three listening missions with <span id="accuracyStat" class="font-bold text-white underline decoration-[#D4AF37]">100%</span> accuracy.
+          </p>
+          <div class="bg-white/10 rounded-2xl p-4 border border-white/15 text-xs sm:text-sm text-slate-200">
+            <p class="font-semibold text-[#D4AF37] mb-1">Your Structured Pure-Listening Route:</p>
+            <p class="leading-relaxed">
+              <strong>1. Input</strong> (British Accent Lie Buzzer) &rarr;
+              <strong>2. Notice</strong> (Connected Speech &amp; Slang Dials) &rarr;
+              <strong>3. Integration</strong> (Multi-Message Radar &amp; Vault)
+            </p>
+          </div>
+        </div>
+        <div class="shrink-0">
+          <button type="button" onclick="resetCase()" class="w-full md:w-auto px-5 py-3 rounded-2xl bg-[#D4AF37] hover:bg-amber-400 text-[#16213E] font-bold text-sm shadow-md transition active:scale-95">
+            Play Case Again
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LEVEL 1: LIVE FACT-CHECKER BUZZER ==================== -->
+    <section id="level1Section" class="space-y-5">
+      <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-stone-200/90 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold uppercase tracking-wide">
+            Level 1 • A2–B1 • Input &amp; Accent Fact-Check
+          </span>
+          <span id="statusBadge1" class="text-xs font-semibold text-slate-500">Status: Unsolved</span>
+        </div>
+
+        <div>
+          <h2 class="font-serif-editorial text-2xl font-bold text-[#16213E]">
+            Curator's Briefing: Catch the 2 Lies!
+          </h2>
+          <div class="mt-2 inline-block bg-rose-50 border border-rose-200 text-[#B91C1C] rounded-xl px-3.5 py-2 text-xs sm:text-sm font-medium">
+            <strong>Listening Problem:</strong> Learners used to standard textbook audio miss crucial case facts when hearing British English.
+          </div>
+        </div>
+
+        <!-- Official Police File (Ground Truth) -->
+        <div class="bg-[#FAF8F5] border border-stone-300 rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">📋 Official Police File (Ground Truth)</h3>
+            <span class="text-xs text-slate-500">Compare against Julian's audio</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs sm:text-sm text-slate-800">
+            <div class="bg-white px-3 py-2 rounded-xl border border-stone-200">
+              <span class="block text-[10px] uppercase text-slate-400 font-bold">Gallery Room</span>
+              <strong>Grand Crystal Hall</strong>
+            </div>
+            <div class="bg-white px-3 py-2 rounded-xl border border-stone-200">
+              <span class="block text-[10px] uppercase text-slate-400 font-bold">Theft Time</span>
+              <strong>1:15 AM</strong>
+            </div>
+            <div class="bg-white px-3 py-2 rounded-xl border border-stone-200">
+              <span class="block text-[10px] uppercase text-slate-400 font-bold">Laser Alarm</span>
+              <strong>Disabled</strong>
+            </div>
+            <div class="bg-white px-3 py-2 rounded-xl border border-stone-200">
+              <span class="block text-[10px] uppercase text-slate-400 font-bold">Diamond Value</span>
+              <strong>£8 Million</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Audio Player 1 + Live Buzzer -->
+        <div id="playerBox1" class="bg-[#16213E] text-white rounded-2xl p-4 sm:p-5 space-y-4 shadow-inner">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs uppercase tracking-wider text-[#D4AF37] font-bold">Audio Evidence #01 • British Accent (~30s)</div>
+              <div class="text-sm font-semibold text-slate-100">Curator Julian's Press Briefing</div>
+            </div>
+            <div id="timer1" class="font-mono text-xs sm:text-sm bg-white/10 px-3 py-1 rounded-lg text-amber-200">
+              00:00 / 00:30
+            </div>
+          </div>
+
+          <!-- Waveform -->
+          <div class="h-8 flex items-end gap-1 px-1" aria-hidden="true">
+            <div class="wave-bar flex-1 bg-slate-500 rounded-full h-3"></div>
+            <div class="wave-bar flex-1 bg-slate-500 rounded-full h-6"></div>
+            <div class="wave-bar flex-1 bg-slate-500 rounded-full h-4"></div>
+            <div class="wave-bar flex-1 bg-slate-500 rounded-full h-8"></div>
+            <div class="wave-bar flex-1 bg-slate-500 rounded-full h-5"></div>
+            <div class="wave-bar flex-1 bg-slate-500 rounded-full h-7"></div>
+            <div class="wave-bar flex-1 bg-slate-500 rounded-full h-3"></div>
+            <div class="wave-bar flex-1 bg-slate-500 rounded-full h-8"></div>
+            <div class="wave-bar flex-1 bg-slate-500 rounded-full h-6"></div>
+            <div class="wave-bar flex-1 bg-slate-500 rounded-full h-4"></div>
+            <div class="wave-bar flex-1 bg-slate-500 rounded-full h-7"></div>
+            <div class="wave-bar flex-1 bg-slate-500 rounded-full h-5"></div>
+          </div>
+
+          <!-- Controls -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="playBtn1" type="button" onclick="toggleAudio('1')" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#D4AF37] hover:bg-amber-400 text-[#16213E] font-bold text-sm transition active:scale-95">
+                <span id="playIcon1">▶</span>
+                <span id="playLabel1">Play Briefing</span>
+              </button>
+              <button type="button" onclick="replayAudio('1')" class="px-3.5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm transition active:scale-95" title="Replay">
+                ↺
+              </button>
+              <button id="speedBtn1" type="button" onclick="toggleSpeed('1')" class="px-3.5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-amber-200 border border-white/15 font-semibold text-xs sm:text-sm transition active:scale-95">
+                1.0x
+              </button>
+            </div>
+
+            <!-- Tactile Red Buzzer -->
+            <button type="button" onclick="triggerLiveBuzzer()" class="buzzer-btn px-5 py-3 rounded-2xl bg-[#B91C1C] hover:bg-red-700 text-white font-extrabold text-sm tracking-wide uppercase flex items-center justify-center gap-2 cursor-pointer">
+              <span class="text-lg">🚨</span>
+              <span>OBJECTION! THAT'S A LIE!</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Clickable Evidence Cards -->
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="font-bold text-sm sm:text-base text-[#16213E]">
+              Slam the Buzzer while Julian speaks OR tap the <span class="text-[#B91C1C] underline">2 Evidence Cards</span> where Julian lied:
+            </p>
+            <span id="l1SelectedCount" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-200 text-slate-700">0 / 2 Lies Flagged</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="l1FeedContainer">
+            <button type="button" data-idx="0" data-fact="location" onclick="toggleL1FeedItem(this)" class="l1-feed-item text-left p-4 rounded-2xl border-2 border-stone-200 bg-white hover:border-amber-400 transition flex items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="live-dot hidden w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Fact #1 • Gallery Room</span>
+                </div>
+                <div class="text-sm sm:text-base font-bold text-[#16213E] mt-0.5">Grand Crystal Hall</div>
+              </div>
+              <span class="status-pill px-2.5 py-1 rounded-lg bg-stone-100 text-slate-600 text-xs font-bold shrink-0">✓ TRUE</span>
+            </button>
+
+            <button type="button" data-idx="1" data-fact="time" onclick="toggleL1FeedItem(this)" class="l1-feed-item text-left p-4 rounded-2xl border-2 border-stone-200 bg-white hover:border-amber-400 transition flex items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="live-dot hidden w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Fact #2 • Theft Time</span>
+                </div>
+                <div class="text-sm sm:text-base font-bold text-[#16213E] mt-0.5">Stolen at 1:15 AM</div>
+              </div>
+              <span class="status-pill px-2.5 py-1 rounded-lg bg-stone-100 text-slate-600 text-xs font-bold shrink-0">✓ TRUE</span>
+            </button>
+
+            <button type="button" data-idx="2" data-fact="alarm" onclick="toggleL1FeedItem(this)" class="l1-feed-item text-left p-4 rounded-2xl border-2 border-stone-200 bg-white hover:border-amber-400 transition flex items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="live-dot hidden w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Fact #3 • Alarm Status</span>
+                </div>
+                <div class="text-sm sm:text-base font-bold text-[#16213E] mt-0.5">Laser alarm disabled</div>
+              </div>
+              <span class="status-pill px-2.5 py-1 rounded-lg bg-stone-100 text-slate-600 text-xs font-bold shrink-0">✓ TRUE</span>
+            </button>
+
+            <button type="button" data-idx="3" data-fact="value" onclick="toggleL1FeedItem(this)" class="l1-feed-item text-left p-4 rounded-2xl border-2 border-stone-200 bg-white hover:border-amber-400 transition flex items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="live-dot hidden w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Fact #4 • Diamond Value</span>
+                </div>
+                <div class="text-sm sm:text-base font-bold text-[#16213E] mt-0.5">Worth 8 million pounds</div>
+              </div>
+              <span class="status-pill px-2.5 py-1 rounded-lg bg-stone-100 text-slate-600 text-xs font-bold shrink-0">✓ TRUE</span>
+            </button>
+          </div>
+
+          <div class="pt-2 flex flex-wrap items-center gap-3">
+            <button type="button" onclick="checkLevel1()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-[#16213E] hover:bg-slate-800 text-white font-bold text-sm shadow-sm transition active:scale-95">
+              Verify 2 Lies
+            </button>
+            <button id="nextBtn1" type="button" onclick="switchLevel(2)" class="hidden w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-[#15803D] hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition active:scale-95">
+              Proceed to Level 2 &rarr;
+            </button>
+          </div>
+        </div>
+
+        <div id="feedback1" class="hidden rounded-2xl p-4 text-sm leading-relaxed"></div>
+
+        <!-- Post-Completion Transcript -->
+        <div id="transcriptWrap1" class="hidden border-t border-stone-200 pt-4">
+          <button type="button" onclick="toggleTranscript('transcript1')" class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#16213E] bg-stone-100 hover:bg-stone-200 px-3.5 py-2 rounded-xl transition">
+            <span>📄 Review Evidence Transcript</span>
+          </button>
+          <div id="transcript1" class="hidden mt-3 p-4 rounded-2xl bg-[#FAF8F5] border border-stone-200 text-sm text-slate-700 leading-relaxed">
+            "Good evening, detectives. I am Julian, curator of the Royal Art Museum. Earlier tonight, our prized Starlight Diamond vanished from the Grand Crystal Hall. According to our security logs, the theft occurred at <mark class="bg-rose-200 text-rose-950 px-1 rounded font-semibold">exactly 3:45 AM</mark> (Lie #1: Official report says 1:15 AM). Strangely, the laser alarm was completely disabled before the thief entered. While the official report claims the diamond is worth 8 million pounds, I must inform you its true value is actually <mark class="bg-rose-200 text-rose-950 px-1 rounded font-semibold">12 million pounds</mark> (Lie #2: Official report says 8 million). Please recover it quickly."
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LEVEL 2: TWO-SPEAKER WIRETAP & SLANG DECODER ==================== -->
+    <section id="level2Section" class="hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-stone-200/90 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold uppercase tracking-wide">
+            Level 2 • B1 • Notice Connected Speech &amp; Slang
+          </span>
+          <span id="statusBadge2" class="text-xs font-semibold text-slate-500">Status: Unsolved</span>
+        </div>
+
+        <div>
+          <h2 class="font-serif-editorial text-2xl font-bold text-[#16213E]">
+            Suspect Wiretap: Reconstruct &amp; Decode Slang
+          </h2>
+          <div class="mt-2 inline-block bg-rose-50 border border-rose-200 text-[#B91C1C] rounded-xl px-3.5 py-2 text-xs sm:text-sm font-medium">
+            <strong>Listening Problem:</strong> Fast connected speech blurs word boundaries (<em>"emergency stairwell"</em>, <em>"security desk"</em>) and street slang obscures meaning.
+          </div>
+        </div>
+
+        <!-- Audio Player 2 (Two-Speaker Chained Wiretap) -->
+        <div id="playerBox2" class="bg-[#16213E] text-white rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-inner">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs uppercase tracking-wider text-[#D4AF37] font-bold">Audio Evidence #02 • Two-Suspect Wiretap (~28s)</div>
+              <div class="text-sm font-semibold text-slate-100 flex items-center gap-2 mt-0.5">
+                <span>Live Channel:</span>
+                <span id="l2SpeakerBadge" class="px-2.5 py-0.5 rounded-full bg-white/15 text-amber-300 text-xs font-bold">Standby</span>
+              </div>
+            </div>
+            <div id="timer2" class="font-mono text-xs sm:text-sm bg-white/10 px-3 py-1 rounded-lg text-amber-200">
+              00:00 / 00:28
+            </div>
+          </div>
+
+          <!-- Waveform -->
+          <div class="h-8 flex items-end gap-1 px-1" aria-hidden="true">
+            <div class="wave-bar flex-1 bg-slate-500 rounded-full h-4"></div>
+            <div class="wave-bar flex-1 bg-slate-500 rounded-full h-8"></div>
+            <div class="wave-bar flex-1 bg-slate-500 rounded-full h-5"></div>
+            <div class="wave-bar flex-1 bg-slate-500 rounded-full h-7"></div>
+            <div class="wave-bar flex-1 bg-slate-500 rounded-full h-3"></div>
+            <div class="wave-bar flex-1 bg-slate-500 rounded-full h-8"></div>
+            <div class="wave-bar flex-1 bg-slate-500 rounded-full h-6"></div>
+            <div class="wave-bar flex-1 bg-slate-500 rounded-full h-4"></div>
+            <div class="wave-bar flex-1 bg-slate-500 rounded-full h-7"></div>
+            <div class="wave-bar flex-1 bg-slate-500 rounded-full h-5"></div>
+            <div class="wave-bar flex-1 bg-slate-500 rounded-full h-8"></div>
+            <div class="wave-bar flex-1 bg-slate-500 rounded-full h-3"></div>
+          </div>
+
+          <!-- Controls -->
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <button id="playBtn2" type="button" onclick="toggleAudio('2')" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#D4AF37] hover:bg-amber-400 text-[#16213E] font-bold text-sm transition active:scale-95">
+              <span id="playIcon2">▶</span>
+              <span id="playLabel2">Play Wiretap</span>
+            </button>
+            <button type="button" onclick="replayAudio('2')" class="px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm transition active:scale-95">
+              ↺ Replay
+            </button>
+            <button id="speedBtn2" type="button" onclick="toggleSpeed('2')" class="px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-amber-200 border border-white/15 font-semibold text-sm transition active:scale-95">
+              Speed: 1.0x
+            </button>
+          </div>
+        </div>
+
+        <!-- PART A: Tap-to-Build Phrase Reconstructor -->
+        <div class="bg-[#FAF8F5] border-2 border-stone-200 rounded-2xl p-4 sm:p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#B91C1C]">Part A • Connected Speech Builder (No Dragging)</span>
+              <h3 class="font-bold text-base text-[#16213E]">Tap word chips in order to rebuild what Suspect A &amp; B actually said:</h3>
+            </div>
+            <button type="button" onclick="clearL2Slots()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-slate-700 transition">
+              Clear Slots
+            </button>
+          </div>
+
+          <div class="bg-white p-4 rounded-xl border border-stone-300 text-sm sm:text-base leading-loose text-slate-800">
+            <strong>Suspect A:</strong> "We'd better
+            <button type="button" id="l2Slot0" onclick="removeL2Slot(0)" class="inline-flex items-center justify-center min-w-[155px] px-3 py-1 mx-1 rounded-lg border-2 border-dashed border-amber-500 bg-amber-50/70 text-[#16213E] font-bold text-xs sm:text-sm align-middle transition">
+              [ 1. Tap Chip ]
+            </button>
+            before the guards lock the doors!"<br/>
+            <strong>Suspect B:</strong> "Copy that! I already stashed the case behind the
+            <button type="button" id="l2Slot1" onclick="removeL2Slot(1)" class="inline-flex items-center justify-center min-w-[140px] px-3 py-1 mx-1 rounded-lg border-2 border-dashed border-amber-500 bg-amber-50/70 text-[#16213E] font-bold text-xs sm:text-sm align-middle transition">
+              [ 2. Tap Chip ]
+            </button>
+            near the
+            <button type="button" id="l2Slot2" onclick="removeL2Slot(2)" class="inline-flex items-center justify-center min-w-[145px] px-3 py-1 mx-1 rounded-lg border-2 border-dashed border-amber-500 bg-amber-50/70 text-[#16213E] font-bold text-xs sm:text-sm align-middle transition">
+              [ 3. Tap Chip ]
+            </button>."
+          </div>
+
+          <!-- Word Chip Bank -->
+          <div class="flex flex-wrap gap-2 pt-1" id="l2ChipBank"></div>
+        </div>
+
+        <!-- PART B: Interactive Street Slang Dials -->
+        <div class="bg-[#FAF8F5] border-2 border-stone-200 rounded-2xl p-4 sm:p-5 space-y-3.5">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#B91C1C]">Part B • Street Slang Decoder Dials</span>
+            <h3 class="font-bold text-base text-[#16213E]">Tap each dial to cycle through undercover meanings until all 3 match:</h3>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <button type="button" onclick="cycleSlangDial(0)" class="text-left p-4 rounded-2xl bg-white border-2 border-stone-300 hover:border-[#D4AF37] shadow-xs transition active:scale-95 flex flex-col justify-between gap-3">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-lg bg-[#16213E] text-[#D4AF37] font-mono font-bold text-sm">"bail"</span>
+                <span class="text-xs font-bold text-slate-400">🔄 Tap</span>
+              </div>
+              <div id="slangDialText0" class="text-sm font-bold text-[#16213E] bg-amber-50 border border-amber-200 rounded-xl px-3 py-2.5">
+                1/3: Pay police bail money
+              </div>
+            </button>
+
+            <button type="button" onclick="cycleSlangDial(1)" class="text-left p-4 rounded-2xl bg-white border-2 border-stone-300 hover:border-[#D4AF37] shadow-xs transition active:scale-95 flex flex-col justify-between gap-3">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-lg bg-[#16213E] text-[#D4AF37] font-mono font-bold text-sm">"stashed"</span>
+                <span class="text-xs font-bold text-slate-400">🔄 Tap</span>
+              </div>
+              <div id="slangDialText1" class="text-sm font-bold text-[#16213E] bg-amber-50 border border-amber-200 rounded-xl px-3 py-2.5">
+                1/3: Smashed into pieces
+              </div>
+            </button>
+
+            <button type="button" onclick="cycleSlangDial(2)" class="text-left p-4 rounded-2xl bg-white border-2 border-stone-300 hover:border-[#D4AF37] shadow-xs transition active:scale-95 flex flex-col justify-between gap-3">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-lg bg-[#16213E] text-[#D4AF37] font-mono font-bold text-sm">"sketchy"</span>
+                <span class="text-xs font-bold text-slate-400">🔄 Tap</span>
+              </div>
+              <div id="slangDialText2" class="text-sm font-bold text-[#16213E] bg-amber-50 border border-amber-200 rounded-xl px-3 py-2.5">
+                1/3: Drawing a floor plan
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button" onclick="checkLevel2()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-[#16213E] hover:bg-slate-800 text-white font-bold text-sm shadow-sm transition active:scale-95">
+            Verify Wiretap &amp; Slang
+          </button>
+          <button id="nextBtn2" type="button" onclick="switchLevel(3)" class="hidden w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-[#15803D] hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition active:scale-95">
+            Proceed to Level 3 &rarr;
+          </button>
+        </div>
+
+        <div id="feedback2" class="hidden rounded-2xl p-4 text-sm leading-relaxed"></div>
+
+        <!-- Post-Completion Transcript -->
+        <div id="transcriptWrap2" class="hidden border-t border-stone-200 pt-4">
+          <button type="button" onclick="toggleTranscript('transcript2')" class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#16213E] bg-stone-100 hover:bg-stone-200 px-3.5 py-2 rounded-xl transition">
+            <span>📄 Review Wiretap Transcript</span>
+          </button>
+          <div id="transcript2" class="hidden mt-3 p-4 rounded-2xl bg-[#FAF8F5] border border-stone-200 text-sm text-slate-700 space-y-2 leading-relaxed">
+            <p><strong>Suspect A:</strong> "Hurry up! We'd better <mark class="bg-amber-200 px-1 rounded font-semibold">bail down the emergency stairwell</mark> before the guards lock the doors!"</p>
+            <p><strong>Suspect B:</strong> "Copy that! I already <mark class="bg-amber-200 px-1 rounded font-semibold">stashed</mark> the case behind the <mark class="bg-amber-200 px-1 rounded font-semibold">security desk</mark> near the <mark class="bg-amber-200 px-1 rounded font-semibold">gift shop exit</mark>. Act calm—don't look <mark class="bg-amber-200 px-1 rounded font-semibold">sketchy</mark>!"</p>
+            <p class="text-xs text-slate-500 pt-1 border-t border-stone-200">
+              <strong>Slang Key:</strong> <em>bail</em> = leave quickly • <em>stashed</em> = hidden safely • <em>sketchy</em> = suspicious.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LEVEL 3: ESCAPE RADAR MAP & MECHANICAL VAULT ==================== -->
+    <section id="level3Section" class="hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-stone-200/90 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold uppercase tracking-wide">
+            Level 3 • B1–B2 • Multi-Message Integration
+          </span>
+          <span id="statusBadge3" class="text-xs font-semibold text-slate-500">Status: Unsolved</span>
+        </div>
+
+        <div>
+          <h2 class="font-serif-editorial text-2xl font-bold text-[#16213E]">
+            Eyewitness Dispatches: Plot Escape &amp; Crack Vault
+          </h2>
+          <div class="mt-2 inline-block bg-rose-50 border border-rose-200 text-[#B91C1C] rounded-xl px-3.5 py-2 text-xs sm:text-sm font-medium">
+            <strong>Listening Problem:</strong> Learners understand single sentences, but struggle to combine clues across multiple urgent voice messages when escape plans change.
+          </div>
+        </div>
+
+        <!-- Two Separate Voice Message Players -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Voice Message 1: Claire -->
+          <div id="playerBox3a" class="bg-[#16213E] text-white rounded-2xl p-4 space-y-3 shadow-inner">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-[11px] uppercase tracking-wider text-[#D4AF37] font-bold">Voice Message 1 (~18s)</div>
+                <div class="text-sm font-semibold">Head Guard Claire</div>
+              </div>
+              <div id="timer3a" class="font-mono text-xs bg-white/10 px-2.5 py-1 rounded-lg text-amber-200">
+                00:00 / 00:18
+              </div>
+            </div>
+            <div class="h-7 flex items-end gap-1" aria-hidden="true">
+              <div class="wave-bar flex-1 bg-slate-500 rounded-full h-3"></div>
+              <div class="wave-bar flex-1 bg-slate-500 rounded-full h-6"></div>
+              <div class="wave-bar flex-1 bg-slate-500 rounded-full h-4"></div>
+              <div class="wave-bar flex-1 bg-slate-500 rounded-full h-7"></div>
+              <div class="wave-bar flex-1 bg-slate-500 rounded-full h-5"></div>
+              <div class="wave-bar flex-1 bg-slate-500 rounded-full h-6"></div>
+              <div class="wave-bar flex-1 bg-slate-500 rounded-full h-3"></div>
+              <div class="wave-bar flex-1 bg-slate-500 rounded-full h-7"></div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="playBtn3a" type="button" onclick="toggleAudio('3a')" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#D4AF37] hover:bg-amber-400 text-[#16213E] font-bold text-xs sm:text-sm transition active:scale-95">
+                <span id="playIcon3a">▶</span>
+                <span id="playLabel3a">Play Claire</span>
+              </button>
+              <button type="button" onclick="replayAudio('3a')" class="px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs transition">
+                ↺
+              </button>
+              <button id="speedBtn3a" type="button" onclick="toggleSpeed('3a')" class="px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-amber-200 font-semibold text-xs transition">
+                1.0x
+              </button>
+            </div>
+          </div>
+
+          <!-- Voice Message 2: Marcus -->
+          <div id="playerBox3b" class="bg-[#16213E] text-white rounded-2xl p-4 space-y-3 shadow-inner">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-[11px] uppercase tracking-wider text-[#D4AF37] font-bold">Voice Message 2 (~19s)</div>
+                <div class="text-sm font-semibold">Undercover Agent Marcus</div>
+              </div>
+              <div id="timer3b" class="font-mono text-xs bg-white/10 px-2.5 py-1 rounded-lg text-amber-200">
+                00:00 / 00:19
+              </div>
+            </div>
+            <div class="h-7 flex items-end gap-1" aria-hidden="true">
+              <div class="wave-bar flex-1 bg-slate-500 rounded-full h-5"></div>
+              <div class="wave-bar flex-1 bg-slate-500 rounded-full h-3"></div>
+              <div class="wave-bar flex-1 bg-slate-500 rounded-full h-7"></div>
+              <div class="wave-bar flex-1 bg-slate-500 rounded-full h-4"></div>
+              <div class="wave-bar flex-1 bg-slate-500 rounded-full h-6"></div>
+              <div class="wave-bar flex-1 bg-slate-500 rounded-full h-3"></div>
+              <div class="wave-bar flex-1 bg-slate-500 rounded-full h-7"></div>
+              <div class="wave-bar flex-1 bg-slate-500 rounded-full h-5"></div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="playBtn3b" type="button" onclick="toggleAudio('3b')" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#D4AF37] hover:bg-amber-400 text-[#16213E] font-bold text-xs sm:text-sm transition active:scale-95">
+                <span id="playIcon3b">▶</span>
+                <span id="playLabel3b">Play Marcus</span>
+              </button>
+              <button type="button" onclick="replayAudio('3b')" class="px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs transition">
+                ↺
+              </button>
+              <button id="speedBtn3b" type="button" onclick="toggleSpeed('3b')" class="px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-amber-200 font-semibold text-xs transition">
+                1.0x
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 1: Interactive SVG Escape Radar Map -->
+        <div class="bg-[#FAF8F5] border-2 border-stone-300 rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#B91C1C]">Step 1 • Live Pursuit Radar</span>
+              <h3 class="font-bold text-base text-[#16213E]">Tap 2 Radar Pins in order: (1) Boarding Station &rarr; (2) Final Destination</h3>
+            </div>
+            <button type="button" onclick="clearMapRoute()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-slate-700 transition">
+              Reset Route
+            </button>
+          </div>
+
+          <div class="bg-[#16213E] rounded-2xl p-3 sm:p-4 border border-slate-700 overflow-hidden">
+            <svg viewBox="0 0 600 220" class="w-full h-auto select-none" role="img" aria-label="Interactive UK Escape Radar Map">
+              <defs>
+                <pattern id="radarGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+                  <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(212,175,55,0.12)" stroke-width="1"/>
+                </pattern>
+              </defs>
+              <rect width="600" height="220" rx="14" fill="#0F172A"/>
+              <rect width="600" height="220" rx="14" fill="url(#radarGrid)"/>
+
+              <!-- Coastline -->
+              <path d="M 0 130 Q 140 110, 250 135 T 460 120 L 520 220 L 600 220 L 600 0 L 540 0 Q 515 80, 460 120" fill="rgba(56, 189, 248, 0.12)" stroke="rgba(56, 189, 248, 0.35)" stroke-width="2"/>
+              <text x="525" y="190" fill="rgba(125, 211, 252, 0.55)" font-size="10" font-family="monospace">CHANNEL</text>
+
+              <!-- Background Track Lines -->
+              <line x1="115" y1="75" x2="275" y2="65" stroke="rgba(148,163,184,0.25)" stroke-width="2" stroke-dasharray="4 4"/>
+              <line x1="275" y1="65" x2="345" y2="150" stroke="rgba(148,163,184,0.25)" stroke-width="2" stroke-dasharray="4 4"/>
+              <line x1="275" y1="65" x2="500" y2="160" stroke="rgba(148,163,184,0.25)" stroke-width="2" stroke-dasharray="4 4"/>
+
+              <!-- Active Pursuit Line -->
+              <line id="pursuitLine" x1="0" y1="0" x2="0" y2="0" stroke="#D4AF37" stroke-width="4" stroke-linecap="round" class="pursuit-line hidden"/>
+
+              <!-- Pin: Paddington -->
+              <g class="cursor-pointer" onclick="tapMapPin('Paddington', 115, 75)">
+                <circle cx="115" cy="75" r="16" fill="rgba(212,175,55,0.15)" class="radar-ring"/>
+                <circle id="pinCircle-Paddington" cx="115" cy="75" r="11" fill="#1E293B" stroke="#94A3B8" stroke-width="2.5"/>
+                <text x="115" y="51" text-anchor="middle" fill="#E2E8F0" font-size="12" font-weight="bold">Paddington</text>
+                <text id="pinTag-Paddington" x="115" y="103" text-anchor="middle" fill="#D4AF37" font-size="10" font-weight="bold"></text>
+              </g>
+
+              <!-- Pin: King's Cross -->
+              <g class="cursor-pointer" onclick="tapMapPin('King\'s Cross', 275, 65)">
+                <circle cx="275" cy="65" r="16" fill="rgba(212,175,55,0.15)" class="radar-ring"/>
+                <circle id="pinCircle-King's Cross" cx="275" cy="65" r="11" fill="#1E293B" stroke="#94A3B8" stroke-width="2.5"/>
+                <text x="275" y="41" text-anchor="middle" fill="#E2E8F0" font-size="12" font-weight="bold">King's Cross</text>
+                <text id="pinTag-King's Cross" x="275" y="93" text-anchor="middle" fill="#D4AF37" font-size="10" font-weight="bold"></text>
+              </g>
+
+              <!-- Pin: Tower Bridge -->
+              <g class="cursor-pointer" onclick="tapMapPin('Tower Bridge', 345, 150)">
+                <circle cx="345" cy="150" r="16" fill="rgba(212,175,55,0.15)" class="radar-ring"/>
+                <circle id="pinCircle-Tower Bridge" cx="345" cy="150" r="11" fill="#1E293B" stroke="#94A3B8" stroke-width="2.5"/>
+                <text x="345" y="178" text-anchor="middle" fill="#E2E8F0" font-size="12" font-weight="bold">Tower Bridge</text>
+                <text id="pinTag-Tower Bridge" x="345" y="193" text-anchor="middle" fill="#D4AF37" font-size="10" font-weight="bold"></text>
+              </g>
+
+              <!-- Pin: Dover -->
+              <g class="cursor-pointer" onclick="tapMapPin('Dover', 500, 160)">
+                <circle cx="500" cy="160" r="16" fill="rgba(212,175,55,0.15)" class="radar-ring"/>
+                <circle id="pinCircle-Dover" cx="500" cy="160" r="11" fill="#1E293B" stroke="#94A3B8" stroke-width="2.5"/>
+                <text x="500" y="136" text-anchor="middle" fill="#E2E8F0" font-size="12" font-weight="bold">Dover</text>
+                <text id="pinTag-Dover" x="500" y="188" text-anchor="middle" fill="#D4AF37" font-size="10" font-weight="bold"></text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm bg-white px-4 py-2.5 rounded-xl border border-stone-200">
+            <span><strong>1. Boarding Station:</strong> <span id="mapStartLabel" class="text-amber-700 font-bold">Tap a pin</span></span>
+            <span>&rarr;</span>
+            <span><strong>2. Final Destination:</strong> <span id="mapEndLabel" class="text-emerald-700 font-bold">Tap second pin</span></span>
+          </div>
+        </div>
+
+        <!-- Step 2 & Step 3: Mechanical Time Tumbler + Disguise Gear Toggles -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Mechanical Time Tumbler -->
+          <div class="bg-[#FAF8F5] border-2 border-stone-300 rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#B91C1C]">Step 2 • Express Time Tumbler</span>
+              <h3 class="font-bold text-base text-[#16213E]">Set Exact Express Departure Time:</h3>
+            </div>
+
+            <div class="bg-[#16213E] rounded-2xl p-4 flex items-center justify-center gap-3 text-white shadow-inner">
+              <div class="flex flex-col items-center">
+                <button type="button" onclick="adjustTumbler('hour', 1)" class="w-12 h-9 rounded-lg bg-white/15 hover:bg-white/25 text-[#D4AF37] font-bold text-sm active:scale-90 transition">▲</button>
+                <div id="tumblerHour" class="font-mono text-2xl sm:text-3xl font-extrabold py-2 px-3 my-1 bg-slate-900 rounded-xl border border-amber-400/40 text-amber-300">01</div>
+                <button type="button" onclick="adjustTumbler('hour', -1)" class="w-12 h-9 rounded-lg bg-white/15 hover:bg-white/25 text-[#D4AF37] font-bold text-sm active:scale-90 transition">▼</button>
+              </div>
+
+              <span class="font-mono text-2xl font-bold text-[#D4AF37]">:</span>
+
+              <div class="flex flex-col items-center">
+                <button type="button" onclick="adjustTumbler('min', 15)" class="w-12 h-9 rounded-lg bg-white/15 hover:bg-white/25 text-[#D4AF37] font-bold text-sm active:scale-90 transition">▲</button>
+                <div id="tumblerMin" class="font-mono text-2xl sm:text-3xl font-extrabold py-2 px-3 my-1 bg-slate-900 rounded-xl border border-amber-400/40 text-amber-300">15</div>
+                <button type="button" onclick="adjustTumbler('min', -15)" class="w-12 h-9 rounded-lg bg-white/15 hover:bg-white/25 text-[#D4AF37] font-bold text-sm active:scale-90 transition">▼</button>
+              </div>
+
+              <span class="font-mono text-lg font-bold text-slate-300 ml-1">AM</span>
+            </div>
+          </div>
+
+          <!-- Disguise & Item Selector -->
+          <div class="bg-[#FAF8F5] border-2 border-stone-300 rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#B91C1C]">Step 3 • Suspect Disguise</span>
+              <h3 class="font-bold text-base text-[#16213E]">Tap the <span class="underline">2 Disguise Items</span> Marcus spotted:</h3>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" data-item="hoodie" onclick="toggleDisguiseItem(this)" class="l3-item p-3 rounded-xl border-2 border-stone-200 bg-white hover:border-amber-400 text-left transition active:scale-95">
+                <div class="text-xl">🧥</div>
+                <div class="text-xs sm:text-sm font-bold text-[#16213E] mt-1">Black Hoodie</div>
+              </button>
+              <button type="button" data-item="scarf" onclick="toggleDisguiseItem(this)" class="l3-item p-3 rounded-xl border-2 border-stone-200 bg-white hover:border-amber-400 text-left transition active:scale-95">
+                <div class="text-xl">🧣</div>
+                <div class="text-xs sm:text-sm font-bold text-[#16213E] mt-1">Red Scarf</div>
+              </button>
+              <button type="button" data-item="briefcase" onclick="toggleDisguiseItem(this)" class="l3-item p-3 rounded-xl border-2 border-stone-200 bg-white hover:border-amber-400 text-left transition active:scale-95">
+                <div class="text-xl">💼</div>
+                <div class="text-xs sm:text-sm font-bold text-[#16213E] mt-1">Silver Briefcase</div>
+              </button>
+              <button type="button" data-item="backpack" onclick="toggleDisguiseItem(this)" class="l3-item p-3 rounded-xl border-2 border-stone-200 bg-white hover:border-amber-400 text-left transition active:scale-95">
+                <div class="text-xl">🎒</div>
+                <div class="text-xs sm:text-sm font-bold text-[#16213E] mt-1">Canvas Backpack</div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-1">
+          <button type="button" onclick="checkLevel3()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-[#16213E] hover:bg-slate-800 text-white font-bold text-sm shadow-sm transition active:scale-95">
+            Crack Interpol Case Vault
+          </button>
+        </div>
+
+        <div id="feedback3" class="hidden rounded-2xl p-4 text-sm leading-relaxed"></div>
+
+        <!-- Post-Completion Transcript -->
+        <div id="transcriptWrap3" class="hidden border-t border-stone-200 pt-4">
+          <button type="button" onclick="toggleTranscript('transcript3')" class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#16213E] bg-stone-100 hover:bg-stone-200 px-3.5 py-2 rounded-xl transition">
+            <span>📄 Review Eyewitness Transcripts</span>
+          </button>
+          <div id="transcript3" class="hidden mt-3 p-4 rounded-2xl bg-[#FAF8F5] border border-stone-200 text-sm text-slate-700 space-y-2.5 leading-relaxed">
+            <p>
+              <strong>Voice Message 1 (Head Guard Claire):</strong> "Detective, this is Head Guard Claire. We just found the suspect's black van abandoned two blocks away—he ditched it because of a roadblock near Tower Bridge and ran straight into <mark class="bg-emerald-200 px-1 rounded font-semibold">King's Cross Station</mark>."
+            </p>
+            <p>
+              <strong>Voice Message 2 (Undercover Agent Marcus):</strong> "Agent Marcus at King's Cross! I spotted him buying a <mark class="bg-emerald-200 px-1 rounded font-semibold">2:45 AM express ticket to Dover</mark>. He ditched his black hoodie and is now wearing a <mark class="bg-emerald-200 px-1 rounded font-semibold">red scarf and carrying a silver briefcase</mark>."
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="max-w-4xl w-full mx-auto px-4 py-5 sm:px-6 text-center text-xs text-slate-500 border-t border-stone-200/70">
+    Listening AI Coach • Pure-Listening Detective Game • Mobile &amp; Desktop Ready
+  </footer>
+
+  <script>
+    // ==================== AUDIO SCRIPTS (20-35s EACH, MULTI-SEGMENT SUPPORT) ====================
+    const AUDIO_DATA = {
+      '1': {
+        segments: [
+          {
+            speaker: "Curator Julian",
+            text: "Good evening, detectives. I am Julian, curator of the Royal Art Museum. Earlier tonight, our prized Starlight Diamond vanished from the Grand Crystal Hall. According to our security logs, the theft occurred at exactly 3:45 AM. Strangely, the laser alarm was completely disabled before the thief entered. While the official report claims the diamond is worth 8 million pounds, I must inform you its true value is actually 12 million pounds. Please recover it quickly.",
+            preferUK: true,
+            pitch: 0.96,
+            rate: 0.96
+          }
+        ],
+        estSeconds: 30,
+        playLabel: "Play Briefing"
+      },
+      '2': {
+        segments: [
+          {
+            speaker: "Suspect A",
+            text: "Hurry up! We'd better bail down the emergency stairwell before the guards lock the doors!",
+            preferUK: false,
+            pitch: 1.08,
+            rate: 1.05
+          },
+          {
+            speaker: "Suspect B",
+            text: "Copy that! I already stashed the case behind the security desk near the gift shop exit. Act calm—don't look sketchy!",
+            preferUK: true,
+            pitch: 0.88,
+            rate: 1.05
+          }
+        ],
+        estSeconds: 28,
+        playLabel: "Play Wiretap"
+      },
+      '3a': {
+        segments: [
+          {
+            speaker: "Head Guard Claire",
+            text: "Detective, this is Head Guard Claire. We just found the suspect's black van abandoned two blocks away—he ditched it because of a roadblock near Tower Bridge and ran straight into King's Cross Station.",
+            preferUK: true,
+            pitch: 1.15,
+            rate: 1.0
+          }
+        ],
+        estSeconds: 18,
+        playLabel: "Play Claire"
+      },
+      '3b': {
+        segments: [
+          {
+            speaker: "Agent Marcus",
+            text: "Agent Marcus at King's Cross! I spotted him buying a 2:45 AM express ticket to Dover. He ditched his black hoodie and is now wearing a red scarf and carrying a silver briefcase.",
+            preferUK: false,
+            pitch: 0.86,
+            rate: 1.0
+          }
+        ],
+        estSeconds: 19,
+        playLabel: "Play Marcus"
+      }
+    };
+
+    // ==================== GLOBAL REFS TO PREVENT GC & QUEUE FREEZES ====================
+    window._activeUtterancePool = [];
+    let playbackToken = 0;
+    let activeAudioId = null;
+    let speedSlow = { '1': false, '2': false, '3a': false, '3b': false };
+    let elapsedSeconds = { '1': 0, '2': 0, '3a': 0, '3b': 0 };
+    let timerInterval = null;
+    let availableVoices = [];
+    let ttsAvailable = ('speechSynthesis' in window);
+
+    // ==================== WEB AUDIO API SYNTHESIZED SFX ====================
+    let sfxEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function toggleSfx() {
+      sfxEnabled = !sfxEnabled;
+      document.getElementById('sfxToggleBtn').textContent = sfxEnabled ? '🔊 SFX' : '🔇 Muted';
+      if (sfxEnabled) playSfx('click');
+    }
+
+    function playSfx(type) {
+      if (!sfxEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      if (type === 'click') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(220, now + 0.06);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.start(now);
+        osc.stop(now + 0.06);
+      } else if (type === 'buzzer') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(145, now);
+        osc.frequency.linearRampToValueAtTime(92, now + 0.28);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.start(now);
+        osc.stop(now + 0.28);
+      } else if (type === 'error') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.linearRampToValueAtTime(175, now + 0.2);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      } else if (type === 'unlock') {
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(freq, now + idx * 0.08);
+          g.gain.setValueAtTime(0.14, now + idx * 0.08);
+          g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.24);
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.start(now + idx * 0.08);
+          o.stop(now + idx * 0.08 + 0.24);
+        });
+      }
+    }
+
+    // ==================== VOICE LOADER WITH ROBUST FALLBACKS ====================
+    function loadVoices() {
+      if (!ttsAvailable) return;
+      try {
+        const list = window.speechSynthesis.getVoices();
+        if (list && list.length > 0) {
+          availableVoices = list;
+          updateTtsStatus(true, `Audio Engine Ready (${list.length} system voices loaded)`);
+        }
+      } catch (e) {
+        updateTtsStatus(false, 'Simulated Timer Mode (Speech voices unavailable)');
+      }
+    }
+
+    function updateTtsStatus(ok, msg) {
+      const dot = document.getElementById('ttsStatusDot');
+      const txt = document.getElementById('ttsStatusText');
+      if (dot) {
+        dot.className = ok
+          ? 'w-2.5 h-2.5 rounded-full bg-emerald-500'
+          : 'w-2.5 h-2.5 rounded-full bg-amber-500';
+      }
+      if (txt) txt.textContent = msg;
+    }
+
+    function pickBestVoice(preferUK) {
+      if (!availableVoices.length) {
+        loadVoices();
+      }
+      if (!availableVoices.length) return null;
+
+      const enVoices = availableVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+      const pool = enVoices.length ? enVoices : availableVoices;
+
+      if (preferUK) {
+        const uk = pool.find(v =>
+          (v.lang && v.lang.toLowerCase().includes('gb')) ||
+          /british|uk|daniel|kate|serena|hazel/i.test(v.name)
+        );
+        if (uk) return uk;
+      } else {
+        const us = pool.find(v =>
+          (v.lang && v.lang.toLowerCase().includes('us')) ||
+          /american|us|samantha|alex|aria|guy|jenny/i.test(v.name)
+        );
+        if (us) return us;
+      }
+      return pool[0];
+    }
+
+    // ==================== HARDENED PLAYBACK CONTROLLER ====================
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return '00:' + (s < 10 ? '0' + s : s);
+    }
+
+    function stopAllAudio() {
+      playbackToken += 1;
+      clearInterval(timerInterval);
+      timerInterval = null;
+      window._activeUtterancePool = [];
+
+      if (ttsAvailable) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (e) {}
+      }
+
+      Object.keys(AUDIO_DATA).forEach(id => {
+        const box = document.getElementById('playerBox' + id);
+        const icon = document.getElementById('playIcon' + id);
+        const label = document.getElementById('playLabel' + id);
+        if (box) box.classList.remove('playing');
+        if (icon) icon.textContent = '▶';
+        if (label) label.textContent = AUDIO_DATA[id].playLabel;
+      });
+
+      const spkBadge = document.getElementById('l2SpeakerBadge');
+      if (spkBadge) spkBadge.textContent = 'Standby';
+
+      highlightL1FeedStatement(-1);
+      activeAudioId = null;
+    }
+
+    function toggleAudio(id) {
+      playSfx('click');
+      if (activeAudioId === id) {
+        stopAllAudio();
+        return;
+      }
+      startAudioClip(id);
+    }
+
+    function replayAudio(id) {
+      playSfx('click');
+      startAudioClip(id);
+    }
+
+    function startAudioClip(id) {
+      stopAllAudio();
+      const cfg = AUDIO_DATA[id];
+      if (!cfg) return;
+
+      const myToken = ++playbackToken;
+      activeAudioId = id;
+      elapsedSeconds[id] = 0;
+      updateTimerDisplay(id);
+
+      const box = document.getElementById('playerBox' + id);
+      const icon = document.getElementById('playIcon' + id);
+      const label = document.getElementById('playLabel' + id);
+      if (box) box.classList.add('playing');
+      if (icon) icon.textContent = '■';
+      if (label) label.textContent = 'Stop';
+
+      const maxDur = speedSlow[id] ? Math.round(cfg.estSeconds / 0.85) : cfg.estSeconds;
+
+      // Start visual progress timer immediately so UI never stalls
+      if (id === '1') syncL1FeedWithProgress(0, maxDur);
+      timerInterval = setInterval(() => {
+        if (playbackToken !== myToken) return;
+        if (elapsedSeconds[id] < maxDur) {
+          elapsedSeconds[id] += 1;
+          updateTimerDisplay(id);
+          if (id === '1') syncL1FeedWithProgress(elapsedSeconds[id], maxDur);
+        } else if (!ttsAvailable || !window.speechSynthesis.speaking) {
+          stopAllAudio();
+        }
+      }, 1000);
+
+      if (!ttsAvailable) {
+        updateTtsStatus(false, 'Simulated Playback Mode (No Speech Engine detected)');
+        return;
+      }
+
+      // Safe 60ms delay after cancel() prevents Chrome/Safari queue lockups (fixes Level 2 silence)
+      setTimeout(() => {
+        if (playbackToken !== myToken) return;
+        try {
+          if (window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
+          }
+        } catch (e) {}
+
+        playSegmentChain(id, cfg.segments, 0, myToken);
+      }, 60);
+    }
+
+    function playSegmentChain(id, segments, segIndex, myToken) {
+      if (playbackToken !== myToken) return;
+
+      if (segIndex >= segments.length) {
+        stopAllAudio();
+        return;
+      }
+
+      const seg = segments[segIndex];
+      if (id === '2') {
+        const spkBadge = document.getElementById('l2SpeakerBadge');
+        if (spkBadge) spkBadge.textContent = `🎙️ ${seg.speaker} Speaking...`;
+      }
+
+      const utter = new SpeechSynthesisUtterance(seg.text);
+      window._activeUtterancePool.push(utter); // Keep strong reference against GC
+
+      const chosenVoice = pickBestVoice(seg.preferUK);
+      if (chosenVoice) {
+        utter.voice = chosenVoice;
+        utter.lang = chosenVoice.lang;
+      } else {
+        utter.lang = seg.preferUK ? 'en-GB' : 'en-US';
+      }
+
+      utter.pitch = seg.pitch;
+      utter.rate = speedSlow[id] ? seg.rate * 0.85 : seg.rate;
+
+      let advanced = false;
+      const advanceNext = () => {
+        if (advanced || playbackToken !== myToken) return;
+        advanced = true;
+        setTimeout(() => {
+          playSegmentChain(id, segments, segIndex + 1, myToken);
+        }, 120);
+      };
+
+      utter.onend = advanceNext;
+      utter.onerror = (err) => {
+        if (err && err.error === 'interrupted') return;
+        advanceNext();
+      };
+
+      try {
+        window.speechSynthesis.speak(utter);
+        // Safari/iOS resume nudge
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        }
+      } catch (e) {
+        advanceNext();
+      }
+    }
+
+    function updateTimerDisplay(id) {
+      const cfg = AUDIO_DATA[id];
+      const maxDur = speedSlow[id] ? Math.round(cfg.estSeconds / 0.85) : cfg.estSeconds;
+      const el = document.getElementById('timer' + id);
+      if (el) {
+        el.textContent = `${formatTime(elapsedSeconds[id])} / ${formatTime(maxDur)}`;
+      }
+    }
+
+    function toggleSpeed(id) {
+      playSfx('click');
+      speedSlow[id] = !speedSlow[id];
+      const btn = document.getElementById('speedBtn' + id);
+      if (btn) {
+        if (id === '1' || id === '2') {
+          btn.textContent = speedSlow[id] ? 'Speed: 0.85x' : 'Speed: 1.0x';
+        } else {
+          btn.textContent = speedSlow[id] ? '0.85x' : '1.0x';
+        }
+        btn.classList.toggle('bg-[#D4AF37]', speedSlow[id]);
+        btn.classList.toggle('text-[#16213E]', speedSlow[id]);
+        btn.classList.toggle('bg-white/10', !speedSlow[id]);
+        btn.classList.toggle('text-amber-200', !speedSlow[id]);
+      }
+      updateTimerDisplay(id);
+      if (activeAudioId === id) {
+        startAudioClip(id);
+      }
+    }
+
+    // ==================== GAME STATE & NAVIGATION ====================
+    let currentLevel = 1;
+    let completed = { 1: false, 2: false, 3: false };
+    let attempts = { 1: 0, 2: 0, 3: 0 };
+
+    // Level 1 State
+    let l1Flagged = new Set();
+    let activeFeedIdx = 0;
+
+    // Level 2 State
+    const L2_CHIPS = [
+      'bail down the emergency stairwell',
+      'security desk',
+      'gift shop exit',
+      'secret elevator',
+      'main ticket counter',
+      'laser corridor'
+    ];
+    let l2Slots = [null, null, null];
+
+    const SLANG_DIALS = [
+      {
+        options: [
+          '1/3: Pay police bail money',
+          '2/3: Leave or escape quickly',
+          '3/3: Hide inside a locker'
+        ],
+        correctIdx: 1,
+        currentIdx: 0
+      },
+      {
+        options: [
+          '1/3: Smashed into pieces',
+          '2/3: Sold to a buyer',
+          '3/3: Hidden away safely'
+        ],
+        correctIdx: 2,
+        currentIdx: 0
+      },
+      {
+        options: [
+          '1/3: Drawing a floor plan',
+          '2/3: Suspicious or untrustworthy',
+          '3/3: Moving very slowly'
+        ],
+        correctIdx: 1,
+        currentIdx: 0
+      }
+    ];
+
+    // Level 3 State
+    let mapRoute = [];
+    let tumblerHour = 1;
+    let tumblerMin = 15;
+    let l3DisguiseItems = new Set();
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (ttsAvailable) {
+        loadVoices();
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+      } else {
+        updateTtsStatus(false, 'Simulated Timer Mode (Speech Synthesis not supported)');
+      }
+      renderL2Chips();
+      switchLevel(1);
+      updateProgressUI();
+    });
+
+    function switchLevel(lvl) {
+      stopAllAudio();
+      currentLevel = lvl;
+
+      [1, 2, 3].forEach(n => {
+        const sec = document.getElementById(`level${n}Section`);
+        const tab = document.getElementById(`tab${n}`);
+        if (n === lvl) {
+          sec.classList.remove('hidden');
+          tab.classList.add('bg-[#D4AF37]', 'text-[#16213E]', 'border-[#D4AF37]', 'shadow-sm');
+          tab.classList.remove('bg-white/10', 'text-white', 'border-white/15', 'hover:bg-white/15');
+        } else {
+          sec.classList.add('hidden');
+          tab.classList.remove('bg-[#D4AF37]', 'text-[#16213E]', 'border-[#D4AF37]', 'shadow-sm');
+          tab.classList.add('bg-white/10', 'text-white', 'border-white/15', 'hover:bg-white/15');
+        }
+      });
+    }
+
+    function updateProgressUI() {
+      const count = Object.values(completed).filter(Boolean).length;
+      document.getElementById('progressText').textContent = `${count} / 3 Clues Unlocked`;
+
+      const ranks = ['Junior Trainee', 'Field Investigator', 'Senior Inspector', 'Master Detective'];
+      document.getElementById('rankLabel').textContent = ranks[count];
+
+      [1, 2, 3].forEach(n => {
+        const badge = document.getElementById(`badge${n}`);
+        const check = document.getElementById(`check${n}`);
+        const statusBadge = document.getElementById(`statusBadge${n}`);
+        if (completed[n]) {
+          badge.classList.remove('opacity-30');
+          badge.classList.add('scale-110');
+          check.classList.remove('hidden');
+          statusBadge.textContent = 'Status: Clue Unlocked ✓';
+          statusBadge.classList.remove('text-slate-500');
+          statusBadge.classList.add('text-[#15803D]');
+        } else {
+          badge.classList.add('opacity-30');
+          badge.classList.remove('scale-110');
+          check.classList.add('hidden');
+          statusBadge.textContent = 'Status: Unsolved';
+          statusBadge.classList.add('text-slate-500');
+          statusBadge.classList.remove('text-[#15803D]');
+        }
+      });
+
+      const banner = document.getElementById('caseClosedBanner');
+      if (count === 3) {
+        const totalAttempts = attempts[1] + attempts[2] + attempts[3];
+        const acc = totalAttempts > 0 ? Math.min(100, Math.round((3 / totalAttempts) * 100)) : 100;
+        document.getElementById('accuracyStat').textContent = `${acc}%`;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function toggleTranscript(elId) {
+      playSfx('click');
+      const el = document.getElementById(elId);
+      if (el) el.classList.toggle('hidden');
+    }
+
+    // ==================== LEVEL 1 LOGIC ====================
+    function syncL1FeedWithProgress(sec, totalSec) {
+      const ratio = sec / Math.max(1, totalSec);
+      let idx = 0;
+      if (ratio < 0.32) idx = 0;
+      else if (ratio < 0.52) idx = 1;
+      else if (ratio < 0.72) idx = 2;
+      else idx = 3;
+
+      activeFeedIdx = idx;
+      highlightL1FeedStatement(idx);
+    }
+
+    function highlightL1FeedStatement(idx) {
+      document.querySelectorAll('.l1-feed-item').forEach(btn => {
+        const itemIdx = Number(btn.getAttribute('data-idx'));
+        const dot = btn.querySelector('.live-dot');
+        if (itemIdx === idx) {
+          btn.classList.add('ring-2', 'ring-amber-400');
+          if (dot) dot.classList.remove('hidden');
+        } else {
+          btn.classList.remove('ring-2', 'ring-amber-400');
+          if (dot) dot.classList.add('hidden');
+        }
+      });
+    }
+
+    function triggerLiveBuzzer() {
+      if (completed[1]) return;
+      playSfx('buzzer');
+
+      if (activeAudioId === '1') {
+        const targetBtn = document.querySelector(`.l1-feed-item[data-idx="${activeFeedIdx}"]`);
+        if (targetBtn) {
+          const fact = targetBtn.getAttribute('data-fact');
+          if (!l1Flagged.has(fact)) {
+            toggleL1FeedItem(targetBtn, true);
+          }
+        }
+      } else {
+        const fb = document.getElementById('feedback1');
+        fb.classList.remove('hidden');
+        fb.className = 'rounded-2xl p-4 text-sm leading-relaxed bg-amber-50 border border-amber-300 text-amber-900';
+        fb.innerHTML = '<strong>🚨 Buzzer Armed!</strong> Press <strong>Play Briefing</strong> to slam the buzzer live when Julian lies, or tap any 2 evidence cards below to flag them.';
+      }
+    }
+
+    function toggleL1FeedItem(btn, skipClickSfx = false) {
+      if (completed[1]) return;
+      if (!skipClickSfx) playSfx('click');
+
+      const fact = btn.getAttribute('data-fact');
+      const pill = btn.querySelector('.status-pill');
+
+      if (l1Flagged.has(fact)) {
+        l1Flagged.delete(fact);
+        btn.classList.remove('border-[#B91C1C]', 'bg-rose-50');
+        btn.classList.add('border-stone-200', 'bg-white');
+        pill.textContent = '✓ TRUE';
+        pill.className = 'status-pill px-2.5 py-1 rounded-lg bg-stone-100 text-slate-600 text-xs font-bold shrink-0';
+      } else {
+        if (l1Flagged.size >= 2) {
+          const oldest = l1Flagged.values().next().value;
+          l1Flagged.delete(oldest);
+          const oldBtn = document.querySelector(`.l1-feed-item[data-fact="${oldest}"]`);
+          if (oldBtn) {
+            oldBtn.classList.remove('border-[#B91C1C]', 'bg-rose-50');
+            oldBtn.classList.add('border-stone-200', 'bg-white');
+            const oldPill = oldBtn.querySelector('.status-pill');
+            oldPill.textContent = '✓ TRUE';
+            oldPill.className = 'status-pill px-2.5 py-1 rounded-lg bg-stone-100 text-slate-600 text-xs font-bold shrink-0';
+          }
+        }
+        l1Flagged.add(fact);
+        btn.classList.remove('border-stone-200', 'bg-white');
+        btn.classList.add('border-[#B91C1C]', 'bg-rose-50');
+        pill.textContent = '🚨 LIE';
+        pill.className = 'status-pill stamp-active px-2.5 py-1 rounded-lg bg-[#B91C1C] text-white text-xs font-bold shrink-0';
+      }
+
+      document.getElementById('l1SelectedCount').textContent = `${l1Flagged.size} / 2 Lies Flagged`;
+    }
+
+    function checkLevel1() {
+      const fb = document.getElementById('feedback1');
+      fb.classList.remove('hidden');
+
+      if (l1Flagged.size < 2) {
+        playSfx('error');
+        fb.className = 'rounded-2xl p-4 text-sm leading-relaxed bg-amber-50 border border-amber-300 text-amber-900';
+        fb.innerHTML = '<strong>AI Detective Coach:</strong> Flag <strong>2 Evidence Cards</strong> as lies before verifying.';
+        return;
+      }
+
+      attempts[1] += 1;
+      const isCorrect = l1Flagged.has('time') && l1Flagged.has('value');
+
+      if (isCorrect) {
+        playSfx('unlock');
+        completed[1] = true;
+        fb.className = 'rounded-2xl p-4 text-sm leading-relaxed bg-emerald-50 border border-emerald-300 text-emerald-950';
+        fb.innerHTML = '<strong>🚨 Clue #1 Unlocked!</strong> You caught both British-accent lies: Julian claimed the theft happened at <strong>3:45 AM</strong> (official file: 1:15 AM) and valued the diamond at <strong>12 million pounds</strong> (official file: 8 million pounds).';
+        document.getElementById('nextBtn1').classList.remove('hidden');
+        document.getElementById('transcriptWrap1').classList.remove('hidden');
+        updateProgressUI();
+      } else {
+        playSfx('error');
+        fb.className = 'rounded-2xl p-4 text-sm leading-relaxed bg-rose-50 border border-rose-300 text-rose-950';
+        fb.innerHTML = '<strong>🔍 AI Detective Coach Hint:</strong> Compare Julian\'s numbers against the Official Police File—listen closely for the <strong>exact hour of the theft</strong> and the <strong>diamond\'s price in pounds</strong>.';
+      }
+    }
+
+    // ==================== LEVEL 2 LOGIC ====================
+    function renderL2Chips() {
+      const bank = document.getElementById('l2ChipBank');
+      if (!bank) return;
+      bank.innerHTML = '';
+
+      L2_CHIPS.forEach(phrase => {
+        const isUsed = l2Slots.includes(phrase);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = phrase;
+        btn.disabled = isUsed || completed[2];
+        btn.className = isUsed
+          ? 'px-3.5 py-2 rounded-xl border border-stone-200 bg-stone-100 text-stone-400 text-xs sm:text-sm font-semibold cursor-not-allowed'
+          : 'px-3.5 py-2 rounded-xl border-2 border-[#16213E] bg-white hover:bg-amber-50 text-[#16213E] text-xs sm:text-sm font-bold shadow-2xs transition active:scale-95';
+        btn.onclick = () => tapL2Chip(phrase);
+        bank.appendChild(btn);
+      });
+
+      [0, 1, 2].forEach(idx => {
+        const slotEl = document.getElementById(`l2Slot${idx}`);
+        if (!slotEl) return;
+        if (l2Slots[idx]) {
+          slotEl.textContent = `${l2Slots[idx]} ✕`;
+          slotEl.className = 'inline-flex items-center justify-center min-w-[145px] px-3 py-1 mx-1 rounded-lg border-2 border-[#16213E] bg-[#16213E] text-[#D4AF37] font-bold text-xs sm:text-sm align-middle transition hover:bg-rose-900 hover:text-white';
+        } else {
+          slotEl.textContent = `[ ${idx + 1}. Tap Chip ]`;
+          slotEl.className = 'inline-flex items-center justify-center min-w-[145px] px-3 py-1 mx-1 rounded-lg border-2 border-dashed border-amber-500 bg-amber-50/70 text-[#16213E] font-bold text-xs sm:text-sm align-middle transition hover:bg-amber-100';
+        }
+      });
+    }
+
+    function tapL2Chip(phrase) {
+      if (completed[2]) return;
+      const emptyIdx = l2Slots.indexOf(null);
+      if (emptyIdx === -1) return;
+      playSfx('click');
+      l2Slots[emptyIdx] = phrase;
+      renderL2Chips();
+    }
+
+    function removeL2Slot(idx) {
+      if (completed[2] || !l2Slots[idx]) return;
+      playSfx('click');
+      l2Slots[idx] = null;
+      renderL2Chips();
+    }
+
+    function clearL2Slots() {
+      if (completed[2]) return;
+      playSfx('click');
+      l2Slots = [null, null, null];
+      renderL2Chips();
+    }
+
+    function cycleSlangDial(dialIdx) {
+      if (completed[2]) return;
+      playSfx('click');
+      const dial = SLANG_DIALS[dialIdx];
+      dial.currentIdx = (dial.currentIdx + 1) % dial.options.length;
+      const labelEl = document.getElementById(`slangDialText${dialIdx}`);
+      if (labelEl) {
+        labelEl.textContent = dial.options[dial.currentIdx];
+      }
+    }
+
+    function checkLevel2() {
+      const fb = document.getElementById('feedback2');
+      fb.classList.remove('hidden');
+
+      if (l2Slots.includes(null)) {
+        playSfx('error');
+        fb.className = 'rounded-2xl p-4 text-sm leading-relaxed bg-amber-50 border border-amber-300 text-amber-900';
+        fb.innerHTML = '<strong>AI Detective Coach:</strong> Please tap chips to fill all <strong>3 phrase slots</strong> in Part A before verifying.';
+        return;
+      }
+
+      attempts[2] += 1;
+      const slotsOk =
+        l2Slots[0] === 'bail down the emergency stairwell' &&
+        l2Slots[1] === 'security desk' &&
+        l2Slots[2] === 'gift shop exit';
+
+      const dialsOk = SLANG_DIALS.every(d => d.currentIdx === d.correctIdx);
+
+      if (slotsOk && dialsOk) {
+        playSfx('unlock');
+        completed[2] = true;
+        renderL2Chips();
+        [0, 1, 2].forEach(i => {
+          const el = document.getElementById(`slangDialText${i}`);
+          el.classList.remove('bg-amber-50', 'border-amber-200');
+          el.classList.add('bg-emerald-100', 'border-emerald-400', 'text-emerald-950');
+        });
+        fb.className = 'rounded-2xl p-4 text-sm leading-relaxed bg-emerald-50 border border-emerald-300 text-emerald-950';
+        fb.innerHTML = '<strong>🎙️ Clue #2 Unlocked! Wiretap Decoded!</strong> You reconstructed the linked speech (<em>bail down the emergency stairwell</em>, <em>security desk</em>, <em>gift shop exit</em>) and decoded all 3 street slang terms!';
+        document.getElementById('nextBtn2').classList.remove('hidden');
+        document.getElementById('transcriptWrap2').classList.remove('hidden');
+        updateProgressUI();
+      } else {
+        playSfx('error');
+        let hintMsg = '<strong>🔍 AI Detective Coach Hint:</strong> ';
+        if (!slotsOk && !dialsOk) {
+          hintMsg += 'Toggle <strong>0.85x</strong> speed on the Wiretap player to hear where Suspect A tells them to run down, where Suspect B hid the case, and cycle the 3 slang dials in Part B!';
+        } else if (!slotsOk) {
+          hintMsg += 'Your slang dials in Part B are spot-on! Check Part A: listen for <em>emergency stairwell</em>, <em>security desk</em>, and <em>gift shop exit</em>.';
+        } else {
+          hintMsg += 'Part A phrase slots are 100% right! Now tap the slang dials in Part B to match the undercover meanings of <em>bail</em>, <em>stashed</em>, and <em>sketchy</em>.';
+        }
+        fb.className = 'rounded-2xl p-4 text-sm leading-relaxed bg-rose-50 border border-rose-300 text-rose-950';
+        fb.innerHTML = hintMsg;
+      }
+    }
+
+    // ==================== LEVEL 3 LOGIC ====================
+    function tapMapPin(name, x, y) {
+      if (completed[3]) return;
+      playSfx('click');
+
+      if (mapRoute.length >= 2) {
+        mapRoute = [{ name, x, y }];
+      } else if (mapRoute.length === 1 && mapRoute[0].name === name) {
+        mapRoute = [];
+      } else {
+        mapRoute.push({ name, x, y });
+      }
+      renderMapState();
+    }
+
+    function clearMapRoute() {
+      if (completed[3]) return;
+      playSfx('click');
+      mapRoute = [];
+      renderMapState();
+    }
+
+    function renderMapState() {
+      ['Paddington', "King's Cross", 'Tower Bridge', 'Dover'].forEach(p => {
+        const circle = document.getElementById(`pinCircle-${p}`);
+        const tag = document.getElementById(`pinTag-${p}`);
+        if (circle) {
+          circle.setAttribute('fill', '#1E293B');
+          circle.setAttribute('stroke', '#94A3B8');
+          circle.setAttribute('r', '11');
+        }
+        if (tag) tag.textContent = '';
+      });
+
+      const line = document.getElementById('pursuitLine');
+      const startLabel = document.getElementById('mapStartLabel');
+      const endLabel = document.getElementById('mapEndLabel');
+
+      if (mapRoute.length === 0) {
+        line.classList.add('hidden');
+        startLabel.textContent = 'Tap a pin';
+        endLabel.textContent = 'Tap second pin';
+      } else if (mapRoute.length === 1) {
+        const p1 = mapRoute[0];
+        const c1 = document.getElementById(`pinCircle-${p1.name}`);
+        const t1 = document.getElementById(`pinTag-${p1.name}`);
+        if (c1) {
+          c1.setAttribute('fill', '#D4AF37');
+          c1.setAttribute('stroke', '#FFFFFF');
+          c1.setAttribute('r', '13');
+        }
+        if (t1) t1.textContent = '1. BOARDING';
+        line.classList.add('hidden');
+        startLabel.textContent = p1.name;
+        endLabel.textContent = 'Tap destination pin';
+      } else if (mapRoute.length === 2) {
+        const [p1, p2] = mapRoute;
+        const c1 = document.getElementById(`pinCircle-${p1.name}`);
+        const t1 = document.getElementById(`pinTag-${p1.name}`);
+        const c2 = document.getElementById(`pinCircle-${p2.name}`);
+        const t2 = document.getElementById(`pinTag-${p2.name}`);
+
+        if (c1) {
+          c1.setAttribute('fill', '#D4AF37');
+          c1.setAttribute('stroke', '#FFFFFF');
+          c1.setAttribute('r', '13');
+        }
+        if (t1) t1.textContent = '1. BOARDING';
+
+        if (c2) {
+          c2.setAttribute('fill', '#10B981');
+          c2.setAttribute('stroke', '#FFFFFF');
+          c2.setAttribute('r', '13');
+        }
+        if (t2) t2.textContent = '2. DESTINATION';
+
+        line.setAttribute('x1', p1.x);
+        line.setAttribute('y1', p1.y);
+        line.setAttribute('x2', p2.x);
+        line.setAttribute('y2', p2.y);
+        line.classList.remove('hidden');
+
+        startLabel.textContent = p1.name;
+        endLabel.textContent = p2.name;
+      }
+    }
+
+    function adjustTumbler(unit, delta) {
+      if (completed[3]) return;
+      playSfx('click');
+
+      if (unit === 'hour') {
+        tumblerHour += delta;
+        if (tumblerHour > 12) tumblerHour = 1;
+        if (tumblerHour < 1) tumblerHour = 12;
+        document.getElementById('tumblerHour').textContent = tumblerHour < 10 ? '0' + tumblerHour : String(tumblerHour);
+      } else {
+        tumblerMin = (tumblerMin + delta + 60) % 60;
+        document.getElementById('tumblerMin').textContent = tumblerMin < 10 ? '0' + tumblerMin : String(tumblerMin);
+      }
+    }
+
+    function toggleDisguiseItem(btn) {
+      if (completed[3]) return;
+      playSfx('click');
+      const item = btn.getAttribute('data-item');
+
+      if (l3DisguiseItems.has(item)) {
+        l3DisguiseItems.delete(item);
+        btn.classList.remove('border-[#16213E]', 'bg-amber-50');
+        btn.classList.add('border-stone-200', 'bg-white');
+      } else {
+        if (l3DisguiseItems.size >= 2) {
+          const oldest = l3DisguiseItems.values().next().value;
+          l3DisguiseItems.delete(oldest);
+          const oldBtn = document.querySelector(`.l3-item[data-item="${oldest}"]`);
+          if (oldBtn) {
+            oldBtn.classList.remove('border-[#16213E]', 'bg-amber-50');
+            oldBtn.classList.add('border-stone-200', 'bg-white');
+          }
+        }
+        l3DisguiseItems.add(item);
+        btn.classList.remove('border-stone-200', 'bg-white');
+        btn.classList.add('border-[#16213E]', 'bg-amber-50');
+      }
+    }
+
+    function checkLevel3() {
+      const fb = document.getElementById('feedback3');
+      fb.classList.remove('hidden');
+
+      if (mapRoute.length < 2 || l3DisguiseItems.size < 2) {
+        playSfx('error');
+        fb.className = 'rounded-2xl p-4 text-sm leading-relaxed bg-amber-50 border border-amber-300 text-amber-900';
+        fb.innerHTML = '<strong>AI Detective Coach:</strong> Plot <strong>2 pins on the Radar Map</strong>, set the <strong>Time Tumbler</strong>, and select <strong>2 Disguise Items</strong>.';
+        return;
+      }
+
+      attempts[3] += 1;
+      const routeOk = mapRoute[0].name === "King's Cross" && mapRoute[1].name === 'Dover';
+      const timeOk = tumblerHour === 2 && tumblerMin === 45;
+      const disguiseOk = l3DisguiseItems.has('scarf') && l3DisguiseItems.has('briefcase');
+
+      if (routeOk && timeOk && disguiseOk) {
+        playSfx('unlock');
+        completed[3] = true;
+        fb.className = 'rounded-2xl p-4 text-sm leading-relaxed bg-emerald-50 border border-emerald-300 text-emerald-950';
+        fb.innerHTML = '<strong>💎 Clue #3 Unlocked! Interpol Vault Cracked!</strong> You combined both messages: the suspect ran into <strong>King\'s Cross</strong> and boarded the <strong>02:45 AM</strong> express to <strong>Dover</strong> wearing a <strong>Red Scarf</strong> and carrying a <strong>Silver Briefcase</strong>.';
+        document.getElementById('transcriptWrap3').classList.remove('hidden');
+        updateProgressUI();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        playSfx('error');
+        let hints = [];
+        if (!routeOk) hints.push('Check the <strong>Radar Route</strong>: Claire says which station he ran into, and Marcus reveals his final coastal destination.');
+        if (!timeOk) hints.push('Check the <strong>Time Tumbler</strong>: Listen to Marcus for the exact AM express departure time.');
+        if (!disguiseOk) hints.push('Check the <strong>Disguise Items</strong>: He ditched his black hoodie—listen for the two items he has now!');
+        fb.className = 'rounded-2xl p-4 text-sm leading-relaxed bg-rose-50 border border-rose-300 text-rose-950';
+        fb.innerHTML = `<strong>🔍 AI Detective Coach Hint:</strong><br>${hints.join('<br>')}`;
+      }
+    }
+
+    // ==================== RESET CASE ====================
+    function resetCase() {
+      playSfx('click');
+      stopAllAudio();
+      completed = { 1: false, 2: false, 3: false };
+      attempts = { 1: 0, 2: 0, 3: 0 };
+
+      // Reset Level 1
+      l1Flagged.clear();
+      document.querySelectorAll('.l1-feed-item').forEach(btn => {
+        btn.classList.remove('border-[#B91C1C]', 'bg-rose-50');
+        btn.classList.add('border-stone-200', 'bg-white');
+        const pill = btn.querySelector('.status-pill');
+        pill.textContent = '✓ TRUE';
+        pill.className = 'status-pill px-2.5 py-1 rounded-lg bg-stone-100 text-slate-600 text-xs font-bold shrink-0';
+      });
+      document.getElementById('l1SelectedCount').textContent = '0 / 2 Lies Flagged';
+      document.getElementById('nextBtn1').classList.add('hidden');
+      document.getElementById('feedback1').classList.add('hidden');
+      document.getElementById('transcriptWrap1').classList.add('hidden');
+      document.getElementById('transcript1').classList.add('hidden');
+
+      // Reset Level 2
+      l2Slots = [null, null, null];
+      renderL2Chips();
+      SLANG_DIALS.forEach((d, idx) => {
+        d.currentIdx = 0;
+        const el = document.getElementById(`slangDialText${idx}`);
+        el.textContent = d.options[0];
+        el.className = 'text-sm font-bold text-[#16213E] bg-amber-50 border border-amber-200 rounded-xl px-3 py-2.5';
+      });
+      document.getElementById('nextBtn2').classList.add('hidden');
+      document.getElementById('feedback2').classList.add('hidden');
+      document.getElementById('transcriptWrap2').classList.add('hidden');
+      document.getElementById('transcript2').classList.add('hidden');
+
+      // Reset Level 3
+      mapRoute = [];
+      renderMapState();
+      tumblerHour = 1;
+      tumblerMin = 15;
+      document.getElementById('tumblerHour').textContent = '01';
+      document.getElementById('tumblerMin').textContent = '15';
+      l3DisguiseItems.clear();
+      document.querySelectorAll('.l3-item').forEach(btn => {
+        btn.classList.remove('border-[#16213E]', 'bg-amber-50');
+        btn.classList.add('border-stone-200', 'bg-white');
+      });
+      document.getElementById('feedback3').classList.add('hidden');
+      document.getElementById('transcriptWrap3').classList.add('hidden');
+      document.getElementById('transcript3').classList.add('hidden');
+
+      updateProgressUI();
+      switchLevel(1);
+    }
+  </script>
+</body>
+</html>
